@@ -43,7 +43,8 @@
     "location": "Hồ Chí Minh, Việt Nam",
     "instagram": "",
     "behance": "",
-    "facebook": ""
+    "facebook": "",
+    "socials": []
   },
   "projects": [
     {
@@ -53,6 +54,7 @@
       "location": "",
       "area": "",
       "year": "",
+      "status": "published",
       "desc": "Không gian căn hộ ấm áp với gỗ tự nhiên, những đường cong mềm mại trên trần và vòm cửa, điểm xuyết sắc xanh lá dịu mắt.",
       "images": [
         "img/ember-01.jpg",
@@ -84,6 +86,7 @@
       "location": "",
       "area": "",
       "year": "",
+      "status": "published",
       "desc": "Căn nhà phố tông xám than và gỗ ấm, tận dụng ánh sáng tự nhiên cho mặt tiền hẹp.",
       "images": [
         "img/slate-01.jpg",
@@ -99,6 +102,7 @@
       "location": "",
       "area": "",
       "year": "",
+      "status": "published",
       "desc": "Biệt thự tông kem và hổ phách, không gian mở đón nắng với vật liệu gỗ và đá tự nhiên.",
       "images": [
         "img/amber-01.jpg",
@@ -114,6 +118,7 @@
       "location": "",
       "area": "",
       "year": "",
+      "status": "published",
       "desc": "Quán café tông đen với điểm nhấn đèn cam ấm, tạo cảm giác riêng tư và thư thái.",
       "images": [
         "img/onyx-01.jpg",
@@ -129,6 +134,7 @@
       "location": "",
       "area": "",
       "year": "",
+      "status": "published",
       "desc": "Studio màu đất nung, nội thất tối giản, ánh sáng dịu cho không gian làm việc và nghỉ ngơi.",
       "images": [
         "img/terra-01.jpg",
@@ -144,6 +150,7 @@
       "location": "",
       "area": "",
       "year": "",
+      "status": "published",
       "desc": "Nhà hàng ánh đồng ấm, bàn gỗ và hệ đèn thả tạo không khí sang trọng mà gần gũi.",
       "images": [
         "img/copper-01.jpg",
