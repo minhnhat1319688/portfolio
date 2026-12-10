@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: TEN-GITHUB/TEN-REPO   # <-- ĐỔI thành tên-github/tên-repo của bạn
+  repo: minhnhat1319688/portfolio   # <-- ĐỔI thành tên-github/tên-repo của bạn
   branch: main
 media_folder: img
 public_folder: /img
