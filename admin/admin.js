@@ -195,6 +195,57 @@ async function sbSave(){
  finally{saving=false;}
 }
 
+/* ===== Thư viện ảnh ===== */
+function libItems(){
+ const a=[];if(S.data.portrait&&!S.lib)a.push({src:S.data.portrait,name:'Chân dung'});
+ S.data.projects.forEach((p,i)=>{if(!S.lib||S.lib===String(i))p.images.forEach(src=>a.push({src,name:p.title||'Dự án'}));});
+ return a;
+}
+async function usage(){
+ try{
+  const r=await fetch(SB_URL+'/storage/v1/object/list/images',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:1000})});
+  if(!r.ok)throw 0;
+  const mb=(await r.json()).reduce((n,f)=>n+((f.metadata||{}).size||0),0)/1048576,el=$('#use');
+  if(el)el.textContent=`Supabase đã dùng ${mb.toFixed(1)} MB / 1024 MB`;
+ }catch(e){const el=$('#use');if(el)el.textContent='Chưa đọc được dung lượng (hãy chạy library.sql).';}
+}
+function libView(){
+ const items=libItems();setTimeout(usage);
+ const chip=(v,t)=>`<button class="btn sm ${(S.lib||'')===v?'on':''}" data-act="lib-f" data-v="${v}">${esc(t)}</button>`;
+ return `<div class="stack"><div class="box"><b>${items.length} ảnh</b><p class="hint" id="use">Đang tính dung lượng…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${chip('','Tất cả')}${S.data.projects.map((p,i)=>chip(String(i),p.title||'Dự án')).join('')}</div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">${items.map((x,n)=>`<button type="button" data-act="lib-view" data-n="${n}" style="all:unset;cursor:pointer"><img src="${esc(imgSrc(x.src))}" alt="" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block"><span class="hint">${esc(x.name)}</span></button>`).join('')}</div></div>`;
+}
+/* ===== Google Drive (một chiều) ===== */
+const DRKEY='portfolio.drive',driveLog={ok:0,fail:0,wait:0};
+async function sendDrive(blob,folder,name){
+ const data=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.onerror=rej;f.readAsDataURL(blob);});
+ const r=await fetch(localStorage.getItem(DRKEY),{method:'POST',body:JSON.stringify({token:await token(),folder,name,type:blob.type,data})});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'Drive báo lỗi');
+}
+async function toDrive(blob,folder,name){
+ if(!localStorage.getItem(DRKEY))return;
+ driveLog.wait++;
+ try{await sendDrive(blob,folder,name);driveLog.ok++;}
+ catch(e){driveLog.fail++;toast('Chưa chép được “'+name+'” sang Drive. Hãy giữ ảnh gốc.',{ms:8000});}
+ driveLog.wait--;if(S.route[0]==='drive')render(true);
+}
+const siteBlob=()=>new Blob([JSON.stringify(canon(S.data),null,2)],{type:'application/json'});
+async function backupDrive(){
+ try{toast('Đang sao lưu…');await sendDrive(siteBlob(),'Sao luu',`site-${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.json`);toast('Đã sao lưu nội dung sang Drive.');}
+ catch(e){toast('Chưa sao lưu được: '+e.message,{ms:8000});}
+}
+async function driveConnect(){
+ const u=$('#dr-url').value.trim();
+ if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Link phải bắt đầu bằng script.google.com và kết thúc bằng /exec');return;}
+ if(u)localStorage.setItem(DRKEY,u);else localStorage.removeItem(DRKEY);
+ render(true);if(u)backupDrive();
+}
+function driveView(){
+ const u=localStorage.getItem(DRKEY)||'';
+ return `<div class="stack"><div class="box stack"><b>${u?'Đã nhập link kết nối':'Chưa kết nối'}</b><label class="f"><span class="lb">Link Apps Script</span><input id="dr-url" value="${esc(u)}" placeholder="https://script.google.com/macros/s/…/exec"></label><button class="btn on" data-act="dr-save">Lưu kết nối</button><p class="hint">Ảnh gốc được chép sang Drive ngay khi bạn chọn ảnh tải lên. Để trống rồi lưu để ngắt.</p></div>
+ <div class="box stack"><p>Từ khi mở trang: đang chép <b>${driveLog.wait}</b> · xong <b>${driveLog.ok}</b> · lỗi <b>${driveLog.fail}</b></p><button class="btn" data-act="dr-backup">Sao lưu nội dung ngay</button></div></div>`;
+}
+
 async function loadServer(){
  const d=await sbRow();if(d)return d;
  const r=await fetch('../content/site.json?t='+Date.now(),{cache:'no-store'});
@@ -239,8 +290,8 @@ function bindLogin(){
  };
 }
 
-const NAV=[['','00','Tổng quan'],['home','01','Trang chủ'],['projects','02','Dự án'],['about','03','Giới thiệu'],['contact','04','Liên hệ'],['publish','05','Sao lưu']];
-const TITLES={'':['Tổng quan','Dashboard','Welcome <em>back</em>'],home:['01 / Home','Trang chủ','Hero <em>section</em>'],projects:['02 / Projects','Dự án','Selected <em>Work</em>'],about:['03 / About','Giới thiệu','About <em>me</em>'],contact:['04 / Contact','Liên hệ','Let’s <em>talk</em>'],publish:['05 / Publish','Xuất bản','Go <em>live</em>']};
+const NAV=[['','00','Tổng quan'],['home','01','Trang chủ'],['projects','02','Dự án'],['about','03','Giới thiệu'],['contact','04','Liên hệ'],['library','05','Thư viện ảnh'],['drive','06','Đồng bộ Drive'],['publish','07','Sao lưu']];
+const TITLES={library:['05 / Library','Thư viện ảnh','Image <em>library</em>'],drive:['06 / Drive','Đồng bộ Drive','Google <em>Drive</em>'],'':['Tổng quan','Dashboard','Welcome <em>back</em>'],home:['01 / Home','Trang chủ','Hero <em>section</em>'],projects:['02 / Projects','Dự án','Selected <em>Work</em>'],about:['03 / About','Giới thiệu','About <em>me</em>'],contact:['04 / Contact','Liên hệ','Let’s <em>talk</em>'],publish:['05 / Publish','Xuất bản','Go <em>live</em>']};
 const app=$('#app');
 let lastView='';
 
@@ -258,7 +309,7 @@ function render(keep){
  if(!S.data){app.innerHTML='<div class="login"><div class="lg box"><p>Đang tải dữ liệu…</p></div></div>';return;}
  const r=S.route,r0=r[0]||'';let inner;
  const y=window.scrollY,sameView=keep&&lastView===r.join('/');
- if(r0==='home')inner=homeView();else if(r0==='projects')inner=r[1]?projView(r[1]):projList();else if(r0==='about')inner=aboutView();else if(r0==='contact')inner=contactView();else if(r0==='publish')inner=publishView();else inner=dashView();
+ if(r0==='library')inner=libView();else if(r0==='drive')inner=driveView();else if(r0==='home')inner=homeView();else if(r0==='projects')inner=r[1]?projView(r[1]):projList();else if(r0==='about')inner=aboutView();else if(r0==='contact')inner=contactView();else if(r0==='publish')inner=publishView();else inner=dashView();
  const t=TITLES[r0]||TITLES[''];document.title=t[1]+' · Quản trị Portfolio';
  app.innerHTML=shell(inner,TITLES[r0]?r0:'');
  if(!sameView)$('#view').classList.add('page');else $('#view').classList.remove('page');
@@ -563,6 +614,10 @@ const ACT={
  'soc-del'(el){const u=snap('Đã xóa liên kết.');S.data.contact.socials.splice(+el.dataset.n,1);changed();u();render(true);},
  export(){exportZip();},
  'gh-save'(){sbSave();},
+ 'lib-f'(el){S.lib=el.dataset.v;render(true);},
+ 'lib-view'(el){lightbox(libItems().map(x=>x.src),+el.dataset.n);},
+ 'dr-save'(){driveConnect();},
+ 'dr-backup'(){backupDrive();},
  backup(){download(new Blob([JSON.stringify(canon(S.data),null,2)+'\n'],{type:'application/json'}),'site.json');},
  restore(){$('#rf').click();},
  async discard(){
@@ -581,6 +636,7 @@ async function addFiles(files,tgt){
  let ok=0,bad=0;
  for(let k=0;k<files.length;k++){
   try{
+   toDrive(files[k],prefix,files[k].name);
    const blob=await shrink(files[k]),path=`img/${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}.jpg`;
    await putBlob(path,blob);
    if(tgt.t==='portrait')S.data.portrait=path;else S.data.projects[tgt.i].images.push(path);
