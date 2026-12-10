@@ -97,7 +97,7 @@ async function shrink(f){
 const DKEY='portfolio.admin.draft.v1';
 const S={data:null,baseStr:'',route:[],filter:'all',q:'',conflict:false,exported:null,pick:null};
 const AUTO=new WeakSet();
-const PKEYS=['slug','title','type','location','area','year','style','client','scope','materials','designer','photographer','phase','status','desc','images'];
+const PKEYS=['slug','title','type','location','area','year','style','client','company','scope','materials','designer','photographer','phase','status','desc','images'];
 const ALWAYS=['slug','title','type','location','area','year','desc'];
 const SOCIAL_FIXED=['instagram','behance','facebook'];
 
@@ -413,7 +413,7 @@ function projList(){
 const TYPES=['Apartment','Townhouse','Villa','Penthouse','Café','Restaurant','Studio','Office','Showroom','Retail','Hotel','Spa'];
 function projView(slug){
  const i=S.data.projects.findIndex(p=>p.slug===slug),p=S.data.projects[i],P=`projects.${i}.`,dr=p.status==='draft';
- const det=[['Địa điểm · Location','location','Quận 2, TP. Hồ Chí Minh'],['Diện tích · Area','area','120 m²'],['Năm · Year','year','2025'],['Phong cách · Style','style','Minimalist ấm áp'],['Khách hàng · Client','client','Gia đình A'],['Hạng mục · Scope','scope','Thiết kế & thi công'],['Vật liệu · Materials','materials','Gỗ sồi, đá travertine'],['Thiết kế · Design','designer','Tên nhà thiết kế'],['Chụp ảnh · Photography','photographer','Tên nhiếp ảnh gia'],['Tình trạng · Status','phase','Đã hoàn thiện']];
+ const det=[['Địa điểm · Location','location','Quận 2, TP. Hồ Chí Minh'],['Diện tích · Area','area','120 m²'],['Năm · Year','year','2025'],['Phong cách · Style','style','Minimalist ấm áp'],['Khách hàng · Client','client','Gia đình A'],['Công ty thực hiện · Company','company','AN KHOA Design'],['Hạng mục · Scope','scope','Thiết kế & thi công'],['Vật liệu · Materials','materials','Gỗ sồi, đá travertine'],['Thiết kế · Design','designer','Tên nhà thiết kế'],['Chụp ảnh · Photography','photographer','Tên nhiếp ảnh gia'],['Tình trạng · Status','phase','Đã hoàn thiện']];
  return `<datalist id="types">${TYPES.map(t=>`<option value="${t}">`).join('')}</datalist>
  <a class="crumb" href="#/projects">${ic('back')} Tất cả dự án</a>
  <div class="stack">

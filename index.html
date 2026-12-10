@@ -137,13 +137,15 @@ nav{gap:24px}nav a{font-size:11px;letter-spacing:.12em}.hello{display:none}
 .card .open{position:absolute;inset:0;z-index:2}
 #pv{position:fixed;inset:0;z-index:30;overflow-y:auto;background:#0e0c0b;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 #pv[hidden]{display:none}
-#pv .in{max-width:1100px;margin:0 auto;padding:24px}
+#pv .in{max-width:1760px;margin:0 auto;padding:28px clamp(24px,5vw,88px) 80px}
 #pv a{color:var(--peach);text-decoration:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-#pv .cover{height:60vh;min-height:300px;margin:24px 0 32px;border-radius:4px}
+#pv .cover{aspect-ratio:16/9;max-height:84vh;width:100%;margin:24px 0 36px;border-radius:4px}
 #pv h2{font:500 clamp(44px,8vw,88px)/1 'Cormorant Garamond',serif;color:var(--peach)}
-#pv dl{display:flex;flex-wrap:wrap;gap:40px;padding:24px 0;margin:24px 0;border-block:1px solid var(--line)}
+#pv dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:28px 40px;padding:28px 0;margin:28px 0;border-block:1px solid var(--line)}
+#pv dd{margin:4px 0 0;font-size:14px;color:var(--fg)}
+#pv .in>p{max-width:80ch;font-size:15px;color:#d9d2c9}
 #pv dt{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--acc)}
-#pv .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:32px 0}
+#pv .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin:40px 0}
 #pv .shots>*{height:300px;border:0;border-radius:4px;background:center/cover}
 #pv .shots>div{opacity:.7}
 #pv .shots>button{cursor:zoom-in}
@@ -154,7 +156,7 @@ nav{gap:24px}nav a{font-size:11px;letter-spacing:.12em}.hello{display:none}
 #lb img{max-width:92%;max-height:84%}
 #lb button{position:absolute;background:none;border:0;color:#fff;font-size:40px;padding:16px;cursor:pointer}
 #lb .b0{left:4px;bottom:4%}#lb .b2{right:4px;bottom:4%}#lb .b1{right:8px;top:env(safe-area-inset-top,0px)}
-#pv .shots.real{display:block;columns:2 320px;column-gap:20px}
+#pv .shots.real{display:block;columns:2 360px;column-gap:20px}
 #pv .shots.real>button{display:block;width:100%;height:auto;margin:0 0 20px;padding:0;background:none;break-inside:avoid}
 #pv .shots.real img{display:block;width:100%;border-radius:4px}
 
@@ -192,9 +194,7 @@ nav a.act{color:var(--acc);opacity:1}nav a.act::after{transform:scaleX(1)}
 .sv h3{font-size:24px;margin:6px 0}.sv p{font-size:12px;color:var(--mute)}
 .acts,.soc{display:flex;gap:12px;flex-wrap:wrap}
 .btn.on{background:var(--acc);border-color:var(--acc);color:#111}
-#pg-contact{position:relative;overflow:hidden;isolation:isolate;padding-bottom:120px}
-#pg-contact::before{content:"";position:absolute;z-index:-1;width:60vw;height:60vw;right:-15vw;top:-10vw;background:radial-gradient(circle,rgba(255,106,26,.22),transparent 65%)}
-.ghost{position:absolute;z-index:-1;left:0;right:0;bottom:-30px;text-align:center;font:500 clamp(80px,19vw,340px)/.8 'Cormorant Garamond',serif;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.08);pointer-events:none}
+#pg-contact{position:relative;overflow:hidden;isolation:isolate;padding-bottom:120px;background:radial-gradient(60% 55% at 85% 0%,rgba(255,106,26,.22),transparent 70%),radial-gradient(50% 45% at 0% 100%,rgba(255,106,26,.10),transparent 70%),var(--bg)}
 .ct{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
 .inf{display:grid;gap:12px;margin:30px 0 22px}
 .inf a,.inf>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--fg);text-decoration:none;transition:.3s}
@@ -253,7 +253,7 @@ nav a.act{color:var(--acc);opacity:1}nav a.act::after{transform:scaleX(1)}
 #pv .cover{position:relative}#pv .cover.zm{cursor:zoom-in}
 #pv .cover.zm::after{content:"⤢";position:absolute;right:16px;bottom:16px;font-size:28px;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 #lb{background:rgba(5,4,3,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:pgin .35s ease both}
-#lb img{pointer-events:none;max-width:min(92vw,1400px);max-height:86vh;border-radius:4px;box-shadow:0 30px 100px rgba(0,0,0,.6);user-select:none}
+#lb img{pointer-events:none;width:min(96vw,2200px);height:92vh;object-fit:contain;border-radius:4px;user-select:none}
 #lb .zl,#lb .zr{top:0;bottom:0;width:50%;padding:0 clamp(12px,3vw,40px);display:flex;align-items:center;background:none;color:rgba(255,255,255,.55);transition:color .25s}
 #lb .zl{left:0;justify-content:flex-start;cursor:w-resize}#lb .zr{right:0;justify-content:flex-end;cursor:e-resize}
 #lb .zl:hover,#lb .zr:hover{color:var(--acc)}
@@ -271,7 +271,7 @@ nav a.act{color:var(--acc);opacity:1}nav a.act::after{transform:scaleX(1)}
 <h1 class="big"><b>PORTFOLIO</b></h1></header></div>
 <section class="page pgx wrap" id="pg-projects" hidden><div class="gallery rv" id="gal"></div></section>
 <section class="page pgx wrap" id="pg-about" hidden></section>
-<section class="page pgx wrap" id="pg-contact" hidden></section>
+<section class="page pgx" id="pg-contact" hidden></section>
 <footer id="ft"></footer>
 <script type="application/json" id="site-data">{
   "name": "Tên Của Bạn",
@@ -460,9 +460,9 @@ $('pg-about').innerHTML='<div class="ah rv"><span class="eyebrow">02 / About</sp
 +'<div class="t t-q rv" style="--d:2"><div class="serif">'+E(A.quote)+'</div><a class="go" href="#contact">Làm việc cùng tôi<i>→</i></a></div>'
 +S.map(function(s,i){return '<div class="t t-s rv" style="--d:'+(i+3)+'"><b>'+I(i+1)+'</b><h3>'+E(s.title)+'</h3><p>'+E(s.desc)+'</p></div>';}).join('')+'</div><div class="mq" aria-hidden="true"><div>'+loop+'</div></div>';
 var soc=(C.socials?C.socials.map(function(x){return [x.name,x.url];}):[['Instagram',C.instagram],['Behance',C.behance],['Facebook',C.facebook]]).filter(function(x){return x[0]&&x[1];});
-$('pg-contact').innerHTML='<div class="ct"><div class="rv"><span class="eyebrow">03 / Contact</span><h2>Let’s create<em>something beautiful</em></h2><p>'+RT(C.text)+'</p><div class="inf"><a href="mailto:'+E(C.email)+'"><span>Email</span>'+E(C.email)+'</a><a href="tel:'+E(String(C.phone).replace(/[^+\d]/g,''))+'"><span>Điện thoại</span>'+E(C.phone)+'</a><div><span>Studio</span>'+E(C.location)+'</div></div>'
+$('pg-contact').innerHTML='<div class="wrap"><div class="ct"><div class="rv"><span class="eyebrow">03 / Contact</span><h2>Let’s create<em>something beautiful</em></h2><p>'+RT(C.text)+'</p><div class="inf"><a href="mailto:'+E(C.email)+'"><span>Email</span>'+E(C.email)+'</a><a href="tel:'+E(String(C.phone).replace(/[^+\d]/g,''))+'"><span>Điện thoại</span>'+E(C.phone)+'</a><div><span>Studio</span>'+E(C.location)+'</div></div>'
 +'<div class="me"><img id="p2" alt="Ảnh chân dung nhỏ" src=""><div><div class="serif">'+E(D.name)+'</div><span class="eyebrow" style="margin:0">'+E(D.role)+'</span></div></div><div class="soc">'+soc.map(function(x){return '<a class="btn" target="_blank" rel="noopener" href="'+U(x[1])+'">'+x[0]+'</a>';}).join('')+'</div></div>'
-+'<form class="fm rv" id="cf"><div class="row2"><label>Họ tên<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><label>Loại công trình<select name="type"><option>Căn hộ</option><option>Nhà phố</option><option>Biệt thự</option><option>Café / Nhà hàng</option><option>Studio / Văn phòng</option><option>Khác</option></select></label><label>Ý tưởng của bạn<textarea name="msg" required placeholder="Diện tích, phong cách mong muốn, thời gian dự kiến…"></textarea></label><button class="btn on" type="submit">Gửi qua email</button></form></div><div class="ghost" aria-hidden="true">CONTACT</div>';
++'<form class="fm rv" id="cf"><div class="row2"><label>Họ tên<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><label>Loại công trình<select name="type"><option>Căn hộ</option><option>Nhà phố</option><option>Biệt thự</option><option>Café / Nhà hàng</option><option>Studio / Văn phòng</option><option>Khác</option></select></label><label>Ý tưởng của bạn<textarea name="msg" required placeholder="Diện tích, phong cách mong muốn, thời gian dự kiến…"></textarea></label><button class="btn on" type="submit">Gửi qua email</button></form></div></div>';
 $('ft').innerHTML='<div class="wrap"><span>© 2026 '+E(D.name)+'. Interior Design Studio</span><span>'+soc.map(function(x){return '<a target="_blank" rel="noopener" href="'+U(x[1])+'">'+x[0]+'</a>';}).join('')+'</span></div>';
 })();
 </script>
@@ -537,7 +537,7 @@ function route(){var i=cards.findIndex(function(c){return c.querySelector('.open
 if(i<0){pv.hidden=true;document.documentElement.style.overflow='';if(was&&location.hash==='#projects')0;was=false;return;}
 var c=cards[i],bg=getComputedStyle(c).backgroundImage,h=pv.querySelector('h2');
 h.textContent=c.querySelector('.gl .serif').textContent;
-pv.querySelector('.eyebrow').textContent=c.querySelector('.gl span').textContent;var PJ=D.projects.filter(function(x){return x.slug===location.hash.slice(7);})[0]||{};var ee=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};pv.querySelector('dl').innerHTML=[['Location',PJ.location],['Area',PJ.area],['Year',PJ.year],['Style',PJ.style],['Client',PJ.client],['Scope',PJ.scope],['Materials',PJ.materials],['Design',PJ.designer],['Photography',PJ.photographer],['Status',PJ.phase]].filter(function(r,i){return i<3||r[1];}).map(function(r){return '<div><dt>'+ee(r[0])+'</dt><dd>'+ee(r[1]||'—')+'</dd></div>';}).join('');
+pv.querySelector('.eyebrow').textContent=c.querySelector('.gl span').textContent;var PJ=D.projects.filter(function(x){return x.slug===location.hash.slice(7);})[0]||{};var ee=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};pv.querySelector('dl').innerHTML=[['Location',PJ.location],['Area',PJ.area],['Year',PJ.year],['Style',PJ.style],['Client',PJ.client],['Company',PJ.company],['Scope',PJ.scope],['Materials',PJ.materials],['Design',PJ.designer],['Photography',PJ.photographer],['Status',PJ.phase]].filter(function(r,i){return i<3||r[1];}).map(function(r){return '<div><dt>'+ee(r[0])+'</dt><dd>'+ee(r[1]||'—')+'</dd></div>';}).join('');
 var list=ANH[location.hash.slice(7)]||[],box=pv.querySelector('.shots');box.textContent='';
 pv.querySelector('.cover').style.backgroundImage=list[0]?'url("'+list[0]+'")':bg;
 var cvr=pv.querySelector('.cover');cvr.classList.toggle('zm',list.length>0);cvr.onclick=list.length?function(){zoom(list,0);}:null;cvr.onkeydown=list.length?function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(list,0);}}:null;
