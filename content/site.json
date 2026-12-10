@@ -1,0 +1,156 @@
+{
+  "name": "Tên Của Bạn",
+  "role": "Interior Designer",
+  "intro": "Tôi thiết kế những không gian tối giản, ấm áp, đề cao ánh sáng, vật liệu và công năng sử dụng.",
+  "status": "Available for projects",
+  "slogan": "Design that tells your story",
+  "portrait": "img/portrait.jpg",
+  "services": [
+    {
+      "title": "Concept Design",
+      "desc": "Ý tưởng, tinh thần và định hướng vật liệu cho toàn bộ không gian."
+    },
+    {
+      "title": "Space Planning",
+      "desc": "Bố trí công năng hợp lý, đúng với cách bạn sống mỗi ngày."
+    },
+    {
+      "title": "3D Visualization",
+      "desc": "Phối cảnh chân thực để hình dung trước khi thi công."
+    },
+    {
+      "title": "Site Supervision",
+      "desc": "Theo sát công trình để kết quả đúng với bản vẽ."
+    }
+  ],
+  "about": {
+    "greeting": "Xin chào, tôi là Tên Của Bạn, một nhà thiết kế nội thất.",
+    "paragraphs": [
+      "Tôi yêu những không gian tối giản nhưng ấm áp, nơi ánh sáng và vật liệu tự kể câu chuyện của mình.",
+      "Với tôi, một ngôi nhà đẹp trước hết phải hợp với người sống trong đó. Vì vậy tôi luôn bắt đầu bằng việc lắng nghe."
+    ],
+    "tags": [
+      "Ánh sáng",
+      "Vật liệu",
+      "Công năng"
+    ],
+    "quote": "Luôn bắt đầu bằng việc lắng nghe."
+  },
+  "contact": {
+    "text": "Bạn đang có một không gian cần thiết kế? Hãy chia sẻ ý tưởng, tôi sẽ phản hồi trong vòng 24 giờ.",
+    "email": "email@cuaban.com",
+    "phone": "+84 000 000 000",
+    "location": "Hồ Chí Minh, Việt Nam",
+    "instagram": "",
+    "behance": "",
+    "facebook": ""
+  },
+  "projects": [
+    {
+      "slug": "ember",
+      "title": "Ember",
+      "type": "Apartment",
+      "location": "",
+      "area": "",
+      "year": "",
+      "desc": "Không gian căn hộ ấm áp với gỗ tự nhiên, những đường cong mềm mại trên trần và vòm cửa, điểm xuyết sắc xanh lá dịu mắt.",
+      "images": [
+        "img/ember-01.jpg",
+        "img/ember-02.jpg",
+        "img/ember-03.jpg",
+        "img/ember-04.jpg",
+        "img/ember-05.jpg",
+        "img/ember-06.jpg",
+        "img/ember-07.jpg",
+        "img/ember-08.jpg",
+        "img/ember-09.jpg",
+        "img/ember-10.jpg",
+        "img/ember-11.jpg",
+        "img/ember-12.jpg",
+        "img/ember-13.jpg",
+        "img/ember-14.jpg",
+        "img/ember-15.jpg",
+        "img/ember-16.jpg",
+        "img/ember-17.jpg",
+        "img/ember-18.jpg",
+        "img/ember-19.jpg",
+        "img/ember-20.jpg"
+      ]
+    },
+    {
+      "slug": "slate",
+      "title": "Slate",
+      "type": "Townhouse",
+      "location": "",
+      "area": "",
+      "year": "",
+      "desc": "Căn nhà phố tông xám than và gỗ ấm, tận dụng ánh sáng tự nhiên cho mặt tiền hẹp.",
+      "images": [
+        "img/slate-01.jpg",
+        "img/slate-02.jpg",
+        "img/slate-03.jpg",
+        "img/slate-04.jpg"
+      ]
+    },
+    {
+      "slug": "amber",
+      "title": "Amber",
+      "type": "Villa",
+      "location": "",
+      "area": "",
+      "year": "",
+      "desc": "Biệt thự tông kem và hổ phách, không gian mở đón nắng với vật liệu gỗ và đá tự nhiên.",
+      "images": [
+        "img/amber-01.jpg",
+        "img/amber-02.jpg",
+        "img/amber-03.jpg",
+        "img/amber-04.jpg"
+      ]
+    },
+    {
+      "slug": "onyx",
+      "title": "Onyx",
+      "type": "Café",
+      "location": "",
+      "area": "",
+      "year": "",
+      "desc": "Quán café tông đen với điểm nhấn đèn cam ấm, tạo cảm giác riêng tư và thư thái.",
+      "images": [
+        "img/onyx-01.jpg",
+        "img/onyx-02.jpg",
+        "img/onyx-03.jpg",
+        "img/onyx-04.jpg"
+      ]
+    },
+    {
+      "slug": "terra",
+      "title": "Terra",
+      "type": "Studio",
+      "location": "",
+      "area": "",
+      "year": "",
+      "desc": "Studio màu đất nung, nội thất tối giản, ánh sáng dịu cho không gian làm việc và nghỉ ngơi.",
+      "images": [
+        "img/terra-01.jpg",
+        "img/terra-02.jpg",
+        "img/terra-03.jpg",
+        "img/terra-04.jpg"
+      ]
+    },
+    {
+      "slug": "copper",
+      "title": "Copper",
+      "type": "Restaurant",
+      "location": "",
+      "area": "",
+      "year": "",
+      "desc": "Nhà hàng ánh đồng ấm, bàn gỗ và hệ đèn thả tạo không khí sang trọng mà gần gũi.",
+      "images": [
+        "img/copper-01.jpg",
+        "img/copper-02.jpg",
+        "img/copper-03.jpg",
+        "img/copper-04.jpg"
+      ]
+    }
+  ]
+}
