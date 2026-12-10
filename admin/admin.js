@@ -97,7 +97,7 @@ async function shrink(f){
 const DKEY='portfolio.admin.draft.v1';
 const S={data:null,baseStr:'',route:[],filter:'all',q:'',conflict:false,exported:null,pick:null};
 const AUTO=new WeakSet();
-const PKEYS=['slug','title','type','location','area','year','style','client','company','scope','materials','designer','photographer','phase','status','desc','images'];
+const PKEYS=['slug','title','type','location','area','year','style','client','company','scope','materials','designer','photographer','phase','status','desc','images','cover'];
 const ALWAYS=['slug','title','type','location','area','year','desc'];
 const SOCIAL_FIXED=['instagram','behance','facebook'];
 
@@ -128,6 +128,7 @@ function canon(src){
   const q={};
   PKEYS.forEach(k=>{
    if(k==='images'){q.images=p.images.filter(Boolean);return;}
+   if(k==='cover'){if(p.cover&&q.images.includes(p.cover))q.cover=p.cover;return;}
    if(k==='status'){q.status=p.status==='draft'?'draft':'published';return;}
    const v=p[k]==null?'':String(p[k]).trim();
    if(v||ALWAYS.includes(k))q[k]=v;
@@ -182,7 +183,7 @@ async function sbSave(){
    if(!r.ok&&!/exists|Duplicate/i.test(await r.text()))throw new Error('Không tải được ảnh lên ('+r.status+')');
    const url=SB_URL+'/storage/v1/object/public/images/'+encodeURIComponent(name);
    if(S.data.portrait===path)S.data.portrait=url;
-   S.data.projects.forEach(p=>p.images=p.images.map(i=>i===path?url:i));
+   S.data.projects.forEach(p=>{p.images=p.images.map(i=>i===path?url:i);if(p.cover===path)p.cover=url;});
    dropBlob(path);saveDraft();
   }
   const D=canon(S.data);
@@ -373,7 +374,7 @@ function dashView(){
 /* ================= Trang chủ ================= */
 function homePv(){
  const D=S.data,first=D.projects.find(p=>p.status!=='draft'&&p.images[0]);
- return `<div class="hpv" style="${first?`background-image:url('${esc(imgSrc(first.images[0]))}')`:''}"><div class="in"><div><small>I’M</small><div class="nm">${esc(D.name)}</div><div class="ro">${esc(D.role)}</div><p class="it">${esc(D.intro)}</p><span class="pill">${esc(D.status)}</span></div>
+ return `<div class="hpv" style="${first?`background-image:url('${esc(imgSrc(covOf(first)))}')`:''}"><div class="in"><div><small>I’M</small><div class="nm">${esc(D.name)}</div><div class="ro">${esc(D.role)}</div><p class="it">${esc(D.intro)}</p><span class="pill">${esc(D.status)}</span></div>
  <div><p class="sc">${esc(D.slogan)}</p><ul>${D.services.map(s=>`<li>${esc(s.title)}</li>`).join('')}</ul></div></div><div class="big">PORTFOLIO</div></div>`;
 }
 function homeView(){
@@ -387,7 +388,7 @@ function homeView(){
 
 /* ================= Dự án — danh sách ================= */
 function pcard(p,i,sortable){
- const cov=p.images[0],dr=p.status==='draft';
+ const cov=covOf(p),dr=p.status==='draft';
  return `<article class="pc sx c${i%3} ${dr?'is-draft':''}" data-i="${i}" style="${cov?`background-image:url('${esc(imgSrc(cov))}')`:''}">
  <a class="pc-open" href="#/projects/${esc(p.slug)}" aria-label="Sửa dự án ${esc(p.title)}"></a>
  <div class="pc-top">${sortable?`<button type="button" class="ib grip" aria-label="Kéo để đổi vị trí dự án ${esc(p.title)}" title="Kéo để đổi vị trí (hoặc dùng phím mũi tên)">${ic('grip')}</button>`:'<span></span>'}
@@ -424,19 +425,20 @@ function projView(slug){
  <div class="box stack"><div><span class="eyebrow">Chi tiết dự án</span><p class="hint">Các mục để trống sẽ không hiển thị (trừ địa điểm, diện tích, năm luôn hiện dấu “—”).</p></div><div class="g3">${det.map(d=>F(d[0],P+d[1],{ph:d[2]})).join('')}</div></div>
  <div class="box stack"><div><span class="eyebrow">Mô tả</span></div>${RTF('Ý tưởng, vật liệu và giải pháp thiết kế',P+'desc',{ph:'Mô tả ngắn về dự án…',hint:'Hỗ trợ in đậm, in nghiêng, gạch chân, màu và cỡ chữ.'})}</div>
  <div class="box dz" data-drop="proj:${i}"><div class="bh"><div><span class="eyebrow">Hình ảnh · ${p.images.length}</span><h2>Thư viện ảnh</h2></div><button type="button" class="btn" data-act="img-add" data-i="${i}">${ic('up')} Tải ảnh lên</button></div>
-  <div class="legend"><span><i class="ib">${ic('grip')}</i> Kéo để đổi vị trí</span><span><i class="ib">${ic('star')}</i> Chọn làm ảnh bìa</span><span><i class="ib">${ic('trash')}</i> Xóa ảnh</span><span>Ảnh bìa luôn đứng đầu danh sách. Có thể kéo thả file từ máy vào khung này.</span></div>
+  <div class="legend"><span><i class="ib">${ic('grip')}</i> Kéo để đổi vị trí</span><span><i class="ib">${ic('star')}</i> Chọn làm ảnh bìa</span><span><i class="ib">${ic('trash')}</i> Xóa ảnh</span><span>Ảnh bìa độc lập với thứ tự ảnh: chọn ảnh nào cũng được. Có thể kéo thả file từ máy vào khung này.</span></div>
   ${igridHTML(i)}</div></div>
  <div class="bar"><div class="l"><a class="btn" href="#/projects">${ic('back')} Danh sách</a></div><div class="r"><button class="btn" data-act="proj-dup" data-i="${i}">${ic('copy')} Nhân bản</button><button class="btn dng" data-act="proj-del" data-i="${i}">${ic('trash')} Xóa dự án</button></div></div>`;
 }
 function igridHTML(i){
  const p=S.data.projects[i];
- return `<div class="igrid" data-sortable="projects.${i}.images" data-dir="x">${p.images.map((src,k)=>`<figure class="im sx ${k===0?'is-cover':''}"><img src="${esc(imgSrc(src))}" alt="Ảnh ${k+1} của ${esc(p.title)}" loading="lazy" draggable="false" data-act="img-view" data-i="${i}" data-n="${k}" onerror="this.classList.add('bad')">
+ return `<div class="igrid" data-sortable="projects.${i}.images" data-dir="x">${p.images.map((src,k)=>{const ic0=src===covOf(p);return `<figure class="im sx ${ic0?'is-cover':''}"><img src="${esc(imgSrc(src))}" alt="Ảnh ${k+1} của ${esc(p.title)}" loading="lazy" draggable="false" data-act="img-view" data-i="${i}" data-n="${k}" onerror="this.classList.add('bad')">
  <button type="button" class="ib grip" aria-label="Kéo để đổi vị trí ảnh ${k+1}" title="Kéo để đổi vị trí (hoặc dùng phím mũi tên)">${ic('grip')}</button>
  <button type="button" class="ib dng del" data-act="img-del" data-i="${i}" data-n="${k}" aria-label="Xóa ảnh ${k+1}" title="Xóa ảnh">${ic('trash')}</button>
- <button type="button" class="ib star ${k===0?'on':''}" data-act="img-cover" data-i="${i}" data-n="${k}" aria-pressed="${k===0}" aria-label="${k===0?'Đây là ảnh bìa':'Đặt ảnh '+(k+1)+' làm ảnh bìa'}" title="${k===0?'Đây là ảnh bìa':'Đặt làm ảnh bìa'}">${ic(k===0?'starF':'star')}</button>
- ${k===0?'<span class="cvb">Ảnh bìa</span>':''}<span class="num">${pad(k+1)}</span></figure>`).join('')}
+ <button type="button" class="ib star ${ic0?'on':''}" data-act="img-cover" data-i="${i}" data-n="${k}" aria-pressed="${ic0}" aria-label="${ic0?'Đây là ảnh bìa':'Đặt ảnh '+(k+1)+' làm ảnh bìa'}" title="${ic0?'Đây là ảnh bìa':'Đặt làm ảnh bìa'}">${ic(ic0?'starF':'star')}</button>
+ ${ic0?'<span class="cvb">Ảnh bìa</span>':''}<span class="num">${pad(k+1)}</span></figure>`;}).join('')}
  <button type="button" class="iadd" data-act="img-add" data-i="${i}">${ic('plus',22)}Thêm ảnh</button></div>`;
 }
+const covOf=p=>p.images.includes(p.cover)?p.cover:p.images[0];
 const isLive=slug=>{try{return JSON.parse(S.baseStr).projects.some(p=>p.slug===slug);}catch(e){return false;}};
 function uniqueSlug(base,except){
  base=slugify(base)||'du-an';let s=base,n=2;
@@ -601,7 +603,7 @@ const ACT={
  'proj-status'(el){const p=S.data.projects[projIdx()];p.status=el.dataset.v;changed();$$('[data-act="proj-status"]').forEach(b=>b.classList.toggle('on',b===el));},
  'img-add'(el){S.pick={t:'proj',i:+el.dataset.i};$('#fi').multiple=true;$('#fi').click();},
  'portrait-pick'(){S.pick={t:'portrait'};$('#fi').multiple=false;$('#fi').click();},
- 'img-cover'(el){const p=S.data.projects[+el.dataset.i],n=+el.dataset.n;if(n===0)return;p.images.unshift(p.images.splice(n,1)[0]);changed();toast('Đã đặt làm ảnh bìa.');render(true);},
+ 'img-cover'(el){const p=S.data.projects[+el.dataset.i],src=p.images[+el.dataset.n];if(!src||src===covOf(p))return;p.cover=src;changed();toast('Đã đặt làm ảnh bìa (thứ tự ảnh giữ nguyên).');render(true);},
  'img-del'(el){const p=S.data.projects[+el.dataset.i],u=snap('Đã xóa ảnh.');p.images.splice(+el.dataset.n,1);changed();u();render(true);},
  'img-view'(el){lightbox(S.data.projects[+el.dataset.i].images,+el.dataset.n);},
  'svc-add'(){S.data.services.push({title:'',desc:''});changed();render(true);setTimeout(()=>{const l=$$('[data-k^="services."][data-k$=".title"]');if(l.length)l[l.length-1].focus();});},
