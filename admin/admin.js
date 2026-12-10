@@ -147,60 +147,56 @@ function saveDraft(){clearTimeout(saveT);saveT=setTimeout(()=>{LS.set(DKEY,JSON.
 function changed(){saveDraft();updChip();}
 function updChip(){const c=$('#chip');if(!c)return;const d=isDirty();c.className='chip'+(d?' dirty':'');c.textContent=d?'Bản nháp · chưa xuất bản':'Đã khớp với website';}
 
-/* ================= Lưu thẳng lên GitHub (Netlify tự deploy) ================= */
-const GKEY='portfolio-github';
-const ghCfg=()=>{try{const c=JSON.parse(localStorage.getItem(GKEY));return c&&c.repo&&c.token?c:null;}catch(e){return null;}};
-async function gh(path,opt={}){
- const c=ghCfg();
- const r=await fetch('https://api.github.com/repos/'+c.repo+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json',...(opt.headers||{})}});
- if(!r.ok)throw new Error(r.status===401?'Token sai hoặc đã hết hạn.':r.status===403?'Token thiếu quyền Contents: Read and write.':r.status===404?'Không tìm thấy repo/nhánh, hoặc token chưa được cấp cho repo này.':'GitHub báo lỗi '+r.status);
- return opt.raw?r.text():r.json();
+/* ================= Supabase ================= */
+const SB_URL='https://doigpceondyagttfckzw.supabase.co',SB_KEY='sb_publishable_XmdMAIadOM8N9vKihX4y2g_orAm_KYu',TKEY='portfolio.sb';
+try{localStorage.removeItem('portfolio-github');}catch(e){}
+const sess=()=>{try{return JSON.parse(sessionStorage.getItem(TKEY)||localStorage.getItem(TKEY));}catch(e){return null;}};
+function keep(j,remember){(remember?localStorage:sessionStorage).setItem(TKEY,JSON.stringify({a:j.access_token,r:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,u:j.user.email,m:remember}));}
+async function sbAuth(type,body){
+ const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status===400?'Sai email hoặc mật khẩu, hoặc phiên đã hết.':'Supabase báo lỗi '+r.status);
+ return r.json();
 }
-const ghSite=async()=>JSON.parse(await gh('/contents/content/site.json?ref='+ghCfg().branch,{raw:true,headers:{Accept:'application/vnd.github.raw+json'}}));
-const b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.onerror=rej;f.readAsDataURL(b);});
+async function token(){
+ let s0=sess();if(!s0)throw new Error('Hãy đăng nhập lại.');
+ if(Date.now()>s0.exp){keep(await sbAuth('refresh_token',{refresh_token:s0.r}),s0.m);s0=sess();}
+ return s0.a;
+}
+async function sbRow(){
+ const r=await fetch(SB_URL+'/rest/v1/site?id=eq.1&select=data',{cache:'no-store',headers:{apikey:SB_KEY}});
+ if(!r.ok)throw new Error('Không đọc được Supabase ('+r.status+'). Đã chạy setup.sql chưa?');
+ const a=await r.json();return a[0]?a[0].data:null;
+}
 let saving=false;
-async function ghSave(){
- if(saving)return;
- const c=ghCfg();
- if(!c){location.hash='#/publish';toast('Hãy kết nối GitHub một lần trước.',{ms:5000});return;}
- saving=true;toast('Đang lưu…');
+async function sbSave(){
+ if(saving)return;saving=true;toast('Đang lưu…');
  try{
-  if(canonStr(await ghSite())!==S.baseStr&&!await confirmBox({title:'Ghi đè nội dung mới hơn?',text:'Nội dung trên GitHub đã khác so với lúc bạn bắt đầu sửa.',ok:'Ghi đè',danger:true}))return;
-  const D=canon(S.data),json=JSON.stringify(D,null,2)+'\n',used=usedPaths();
-  const post=(u,body,method='POST')=>gh(u,{method,body:JSON.stringify(body)});
-  const head=(await gh('/git/ref/heads/'+c.branch)).object.sha;
-  const base=(await gh('/git/commits/'+head)).tree.sha;
-  const tree=[{path:'content/site.json',mode:'100644',type:'blob',content:json}];
-  for(const [path,v] of BL){
+  const cur=await sbRow();
+  if(cur&&canonStr(cur)!==S.baseStr&&!await confirmBox({title:'Ghi đè nội dung mới hơn?',text:'Nội dung trên web đã khác so với lúc bạn bắt đầu sửa.',ok:'Ghi đè',danger:true}))return;
+  const auth={apikey:SB_KEY,Authorization:'Bearer '+await token()};
+  const used=usedPaths();
+  for(const [path,v] of [...BL]){
    if(!used.has(path))continue;
-   const blob=await post('/git/blobs',{content:await b64(v.blob),encoding:'base64'});
-   tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+   const name=path.replace(/^img\//,'');
+   const r=await fetch(SB_URL+'/storage/v1/object/images/'+encodeURIComponent(name),{method:'POST',headers:{...auth,'Content-Type':v.blob.type||'image/jpeg'},body:v.blob});
+   if(!r.ok&&!/exists|Duplicate/i.test(await r.text()))throw new Error('Không tải được ảnh lên ('+r.status+')');
+   const url=SB_URL+'/storage/v1/object/public/images/'+encodeURIComponent(name);
+   if(S.data.portrait===path)S.data.portrait=url;
+   S.data.projects.forEach(p=>p.images=p.images.map(i=>i===path?url:i));
+   dropBlob(path);saveDraft();
   }
-  const t=await post('/git/trees',{base_tree:base,tree});
-  if(t.sha!==base){
-   const cm=await post('/git/commits',{message:'Cập nhật nội dung từ trang admin',tree:t.sha,parents:[head]});
-   await post('/git/refs/heads/'+c.branch,{sha:cm.sha},'PATCH');
-  }
-  S.baseStr=canonStr(D);S.conflict=false;S.sent=S.sent||new Set();tree.forEach(x=>S.sent.add(x.path));
-  if(canonStr(S.data)===S.baseStr){clearTimeout(saveT);LS.del(DKEY);}
-  render(true);toast('Đã lưu. Web sẽ tự cập nhật sau khoảng 1 phút.',{ms:6000});
+  const D=canon(S.data);
+  const r=await fetch(SB_URL+'/rest/v1/site',{method:'POST',headers:{...auth,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({id:1,data:D})});
+  if(!r.ok)throw new Error(r.status===401||r.status===403?'Tài khoản này chưa được cấp quyền sửa.':'Supabase báo lỗi '+r.status);
+  S.baseStr=canonStr(D);S.conflict=false;clearTimeout(saveT);
+  if(canonStr(S.data)===S.baseStr)LS.del(DKEY);else saveDraft();
+  render(true);toast('Đã lưu. Tải lại trang web là thấy ngay.',{ms:5000});
  }catch(e){toast('Chưa lưu được: '+e.message,{ms:8000});}
  finally{saving=false;}
 }
-async function ghConnect(){
- const repo=$('#gh-repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),branch=$('#gh-branch').value.trim()||'main',token=$('#gh-token').value.trim();
- localStorage.setItem(GKEY,JSON.stringify({repo,branch,token}));
- try{await ghSite();await loadData();route();toast('Đã kết nối GitHub.');}
- catch(e){localStorage.removeItem(GKEY);toast(e.message,{ms:8000});}
-}
-function ghBox(){
- const c=ghCfg()||{repo:'',branch:'main',token:''};
- const f=(id,label,v,type='text')=>`<label style="display:block">${label}<input id="${id}" type="${type}" value="${esc(v)}" autocomplete="off" style="display:block;width:100%;padding:10px;margin-top:4px"></label>`;
- return `<div class="box stack"><div><span class="eyebrow">Tự động cập nhật</span><h2 class="serif" style="font-size:34px;color:var(--peach)">${ghCfg()?'Đã kết nối GitHub':'Kết nối GitHub'}</h2></div>${f('gh-repo','Repo (tên-tài-khoản/tên-repo)',c.repo)}${f('gh-branch','Nhánh',c.branch)}${f('gh-token','Token',c.token,'password')}<button class="btn on" data-act="gh-connect">Kết nối</button><p class="hint">Token chỉ lưu trong trình duyệt này. Không dùng trên máy lạ.</p></div>`;
-}
 
 async function loadServer(){
- if(ghCfg())return ghSite();
+ const d=await sbRow();if(d)return d;
  const r=await fetch('../content/site.json?t='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw new Error('HTTP '+r.status);
  return r.json();
@@ -217,12 +213,9 @@ async function derive(email,pw){
  return b2hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex2b(ACCOUNT.salt),iterations:ACCOUNT.iter},k,256));
 }
 const SKEY='portfolio.admin.session';
-function authed(){
- if(SS.get(SKEY)==='1')return true;
- const t=+LS.get(SKEY);return !!t&&t>Date.now();
-}
-function who(){return SS.get(SKEY+'.u')||LS.get(SKEY+'.u')||'';}
-function logout(){SS.del(SKEY);LS.del(SKEY);SS.del(SKEY+'.u');LS.del(SKEY+'.u');location.hash='';render();}
+function authed(){return !!sess();}
+function who(){return (sess()||{}).u||'';}
+function logout(){sessionStorage.removeItem(TKEY);localStorage.removeItem(TKEY);location.hash='';render();}
 function loginHTML(){
  return `<div class="login"><div class="ghostword" aria-hidden="true">ADMIN</div>
  <form class="lg box" id="lf" novalidate>
@@ -239,32 +232,14 @@ function loginHTML(){
 function bindLogin(){
  const f=$('#lf'),er=$('#er'),pw=$('#pw'),go=$('#go');
  $('#em').focus();
- $('#eye').onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('#eye').innerHTML=ic(s?'eyeoff':'eye');$('#eye').setAttribute('aria-label',s?'Ẩn mật khẩu':'Hiện mật khẩu');};
- f.onsubmit=async e=>{
-  e.preventDefault();er.textContent='';
-  const lock=+LS.get('portfolio.admin.lock')||0;
-  if(lock>Date.now()){er.textContent=`Thử sai nhiều lần. Vui lòng đợi ${Math.ceil((lock-Date.now())/1000)} giây.`;return;}
-  const em=$('#em').value.trim(),p=pw.value;
-  if(!em||!p){er.textContent='Vui lòng nhập Gmail và mật khẩu.';return;}
-  go.disabled=true;go.textContent='Đang kiểm tra…';
-  try{
-   const h=await derive(em,p);
-   if(h===ACCOUNT.hash){
-    LS.del('portfolio.admin.lock');LS.del('portfolio.admin.fails');
-    if($('#rm').checked){LS.set(SKEY,String(Date.now()+30*864e5));LS.set(SKEY+'.u',em.toLowerCase());}
-    else{SS.set(SKEY,'1');SS.set(SKEY+'.u',em.toLowerCase());}
-    await boot();return;
-   }
-   const n=(+LS.get('portfolio.admin.fails')||0)+1;LS.set('portfolio.admin.fails',String(n));
-   if(n>=5){LS.set('portfolio.admin.lock',String(Date.now()+60000));LS.set('portfolio.admin.fails','0');er.textContent='Thử sai quá 5 lần. Vui lòng đợi 60 giây.';}
-   else er.textContent='Gmail hoặc mật khẩu chưa đúng.';
-  }catch(x){er.textContent=x.message==='insecure'?'Trình duyệt cần mở trang bằng https để đăng nhập.':'Có lỗi xảy ra, vui lòng thử lại.';}
-  go.disabled=false;go.textContent='Đăng nhập';
+ $('#eye').onclick=()=>{pw.type=pw.type==='password'?'text':'password';};
+ f.onsubmit=async e=>{e.preventDefault();er.textContent='';go.disabled=true;
+  try{keep(await sbAuth('password',{email:$('#em').value.trim(),password:pw.value}),$('#rm').checked);await boot();}
+  catch(x){er.textContent=x.message;go.disabled=false;}
  };
 }
 
-/* ================= Khung giao diện ================= */
-const NAV=[['','00','Tổng quan'],['home','01','Trang chủ'],['projects','02','Dự án'],['about','03','Giới thiệu'],['contact','04','Liên hệ'],['publish','05','Xuất bản']];
+const NAV=[['','00','Tổng quan'],['home','01','Trang chủ'],['projects','02','Dự án'],['about','03','Giới thiệu'],['contact','04','Liên hệ'],['publish','05','Sao lưu']];
 const TITLES={'':['Tổng quan','Dashboard','Welcome <em>back</em>'],home:['01 / Home','Trang chủ','Hero <em>section</em>'],projects:['02 / Projects','Dự án','Selected <em>Work</em>'],about:['03 / About','Giới thiệu','About <em>me</em>'],contact:['04 / Contact','Liên hệ','Let’s <em>talk</em>'],publish:['05 / Publish','Xuất bản','Go <em>live</em>']};
 const app=$('#app');
 let lastView='';
@@ -448,14 +423,9 @@ function contactView(){
 
 /* ================= Xuất bản ================= */
 function publishView(){
- const D=canon(S.data),dirty=isDirty(),pend=[...BL.keys()].filter(p=>usedPaths().has(p)).length,imgs=D.projects.reduce((n,p)=>n+p.images.length,0)+(D.portrait?1:0);
- return `<div class="stack">${ghBox()}<div class="box big-act"><div><span class="eyebrow">Bước 1</span><h2 class="serif" style="font-size:34px;color:var(--peach)">Tải gói website</h2><p class="hint" style="max-width:64ch;margin-top:6px">Gói .zip gồm toàn bộ website: trang chủ, trang quản trị, dữ liệu <code>content/site.json</code> và ${imgs} ảnh. Chỉ ảnh còn được dùng mới được đóng gói.</p></div>
-  <div class="sum"><div><b>${D.projects.length}</b><span>Dự án</span></div><div><b>${imgs}</b><span>Ảnh</span></div><div><b>${pend}</b><span>Ảnh mới</span></div><div><b class="${dirty?'':'ok'}" style="font-size:22px;align-self:end">${dirty?'Có thay đổi':'Đã khớp'}</b><span>Trạng thái</span></div></div>
-  <button class="btn on" id="xp" data-act="export">${ic('dl')} Tải website (.zip)</button><div class="prog" id="prog" hidden><i></i></div><p class="hint" id="xmsg" role="status">${S.exported?`<span class="ok">✓ Đã tạo ${esc(S.exported)}.</span> Làm tiếp bước 2.`:''}</p></div>
- <div class="box"><span class="eyebrow">Bước 2</span><h2 class="serif" style="font-size:34px;color:var(--peach);margin-bottom:14px">Đưa lên Netlify</h2><ol class="steps"><li><span>Đăng nhập <b>app.netlify.com</b>, mở site của bạn rồi vào tab <b>Deploys</b>.</span></li><li><span>Kéo file <b>.zip</b> vừa tải vào khung <i>“Drag and drop your site output folder here”</i>.</span></li><li><span>Đợi vài giây cho trạng thái <b>Published</b>, rồi mở lại website để kiểm tra. Lần sau vào admin, bản nháp sẽ tự đồng bộ.</span></li></ol></div>
- <div class="box stack"><div><span class="eyebrow">Công cụ</span><h2 class="serif" style="font-size:30px;color:var(--peach)">Sao lưu &amp; khôi phục</h2></div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" data-act="backup">${ic('dl')} Tải site.json</button><button class="btn" data-act="restore">${ic('up')} Nạp từ site.json</button><button class="btn dng" data-act="discard">${ic('trash')} Bỏ bản nháp</button></div>
-  <p class="hint">“Bỏ bản nháp” xóa mọi thay đổi chưa xuất bản và nạp lại nội dung đang chạy trên website. Ảnh đã tải lên nhưng chưa xuất bản cũng sẽ bị xóa.</p><input type="file" id="rf" accept="application/json,.json" hidden></div></div>`;
+ return `<div class="stack"><div class="box stack"><div><span class="eyebrow">Công cụ</span><h2 class="serif" style="font-size:30px;color:var(--peach)">Sao lưu &amp; khôi phục</h2></div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" data-act="backup">${ic('dl')} Tải site.json</button><button class="btn" data-act="restore">${ic('up')} Nạp từ site.json</button><button class="btn dng" data-act="discard">${ic('trash')} Bỏ bản nháp</button></div>
+ <p class="hint">Nội dung lưu trên Supabase. Bấm “Lưu &amp; cập nhật web” để đưa thay đổi lên.</p><input type="file" id="rf" accept="application/json,.json" hidden></div></div>`;
 }
 /* --- đóng gói zip (không cần thư viện ngoài) --- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -592,8 +562,7 @@ const ACT={
  'soc-add'(el){S.data.contact.socials.push({name:el.dataset.v,url:''});changed();render(true);setTimeout(()=>{const l=$$('[data-k$=".url"]');if(l.length)l[l.length-1].focus();});},
  'soc-del'(el){const u=snap('Đã xóa liên kết.');S.data.contact.socials.splice(+el.dataset.n,1);changed();u();render(true);},
  export(){exportZip();},
- 'gh-save'(){ghSave();},
- 'gh-connect'(){ghConnect();},
+ 'gh-save'(){sbSave();},
  backup(){download(new Blob([JSON.stringify(canon(S.data),null,2)+'\n'],{type:'application/json'}),'site.json');},
  restore(){$('#rf').click();},
  async discard(){
