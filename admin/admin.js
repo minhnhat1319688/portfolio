@@ -635,11 +635,14 @@ async function addFiles(files,tgt){
  if(!files.length){toast('Chỉ nhận file ảnh (JPG, PNG, WebP…).');return;}
  if(tgt.t==='portrait')files=files.slice(0,1);
  const prefix=tgt.t==='portrait'?'portrait':(S.data.projects[tgt.i]||{}).slug||'img',t=toast(`Đang xử lý ảnh 0/${files.length}…`,{sticky:true});
- let ok=0,bad=0;
+ let ok=0,bad=0,dup=0;
  for(let k=0;k<files.length;k++){
   try{
+   /* Tên file = tên dự án + dấu vân tay nội dung ảnh gốc: cùng một ảnh luôn ra cùng một tên */
+   const h=await fingerprint(files[k]),tail=`-${h}.jpg`;
+   if(tgt.t!=='portrait'&&S.data.projects[tgt.i].images.some(i=>String(i).endsWith(tail))){dup++;t.set(`Đang xử lý ảnh ${k+1}/${files.length}…`);continue;}
    toDrive(files[k],prefix,files[k].name);
-   const blob=await shrink(files[k]),path=`img/${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}.jpg`;
+   const blob=await shrink(files[k]),path=`img/${prefix}${tail}`;
    await putBlob(path,blob);
    if(tgt.t==='portrait')S.data.portrait=path;else S.data.projects[tgt.i].images.push(path);
    ok++;
@@ -647,7 +650,16 @@ async function addFiles(files,tgt){
   t.set(`Đang xử lý ảnh ${k+1}/${files.length}…`);
  }
  t.close();changed();render(true);
- toast(bad?`Đã thêm ${ok} ảnh, ${bad} ảnh không đọc được.`:`Đã thêm ${ok} ảnh.`);
+ const msg=[`Đã thêm ${ok} ảnh`];if(dup)msg.push(`bỏ qua ${dup} ảnh đã có trong dự án này`);if(bad)msg.push(`${bad} ảnh không đọc được`);
+ toast(msg.join(', ')+'.',{ms:dup?6000:undefined});
+}
+/* Dấu vân tay ảnh: SHA-256 của file gốc (10 ký tự đầu); nếu trình duyệt không hỗ trợ thì dùng hash đơn giản */
+async function fingerprint(f){
+ const buf=await f.arrayBuffer();
+ if(window.crypto&&crypto.subtle){const d=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));return [...d.slice(0,5)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+ let a=0x811c9dc5,b=0x1000193^buf.byteLength;const u=new Uint8Array(buf);
+ for(let i=0;i<u.length;i++){a=Math.imul(a^u[i],0x01000193)>>>0;b=Math.imul(b+u[i],0x85ebca6b)>>>0;}
+ return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0').slice(0,2);
 }
 function lightbox(list,at){
  const el=document.createElement('div');el.id='lb';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
