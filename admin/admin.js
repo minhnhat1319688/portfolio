@@ -111,6 +111,7 @@ function normalize(d){
  d.contact=Object.assign({text:'',email:'',phone:'',location:'',instagram:'',behance:'',facebook:''},d.contact||{});
  if(!Array.isArray(d.contact.socials))d.contact.socials=SOCIAL_FIXED.filter(k=>d.contact[k]).map(k=>({name:k[0].toUpperCase()+k.slice(1),url:d.contact[k]}));
  d.projects=(Array.isArray(d.projects)?d.projects:[]).map(p=>{p=Object.assign({slug:'',title:'',type:'',location:'',area:'',year:'',desc:''},p);p.images=Array.isArray(p.images)?p.images:[];return p;});
+ d.slides=Array.isArray(d.slides)?d.slides:[];
  return d;
 }
 /* Bản "sạch" để ghi ra site.json và để so sánh thay đổi */
@@ -136,7 +137,8 @@ function canon(src){
   Object.keys(p).forEach(k=>{if(!(k in q)&&!PKEYS.includes(k))q[k]=p[k];});
   return q;
  });
- Object.keys(d).forEach(k=>{if(!(k in o))o[k]=d[k];});
+ const all=new Set(o.projects.flatMap(p=>p.images)),sl=d.slides.filter(x=>all.has(x));if(sl.length)o.slides=sl;
+ Object.keys(d).forEach(k=>{if(!(k in o)&&k!=='slides')o[k]=d[k];});
  return o;
 }
 const canonStr=d=>JSON.stringify(canon(d));
@@ -184,6 +186,7 @@ async function sbSave(){
    const url=SB_URL+'/storage/v1/object/public/images/'+encodeURIComponent(name);
    if(S.data.portrait===path)S.data.portrait=url;
    S.data.projects.forEach(p=>{p.images=p.images.map(i=>i===path?url:i);if(p.cover===path)p.cover=url;});
+   S.data.slides=(S.data.slides||[]).map(i=>i===path?url:i);
    dropBlob(path);saveDraft();
   }
   const D=canon(S.data);
@@ -374,7 +377,8 @@ function dashView(){
 /* ================= Trang chủ ================= */
 function homePv(){
  const D=S.data,first=D.projects.find(p=>p.status!=='draft'&&p.images[0]);
- return `<div class="hpv" style="${first?`background-image:url('${esc(imgSrc(covOf(first)))}')`:''}"><div class="in"><div><small>I’M</small><div class="nm">${esc(D.name)}</div><div class="ro">${esc(D.role)}</div><p class="it">${esc(D.intro)}</p><span class="pill">${esc(D.status)}</span></div>
+ const shown=new Set(D.projects.filter(p=>p.status!=='draft').flatMap(p=>p.images)),bg=(D.slides||[]).find(x=>shown.has(x))||(first&&covOf(first));
+ return `<div class="hpv" style="${bg?`background-image:url('${esc(imgSrc(bg))}')`:''}"><div class="in"><div><small>I’M</small><div class="nm">${esc(D.name)}</div><div class="ro">${esc(D.role)}</div><p class="it">${esc(D.intro)}</p><span class="pill">${esc(D.status)}</span></div>
  <div><p class="sc">${esc(D.slogan)}</p><ul>${D.services.map(s=>`<li>${esc(s.title)}</li>`).join('')}</ul></div></div><div class="big">PORTFOLIO</div></div>`;
 }
 function homeView(){
@@ -383,7 +387,15 @@ function homeView(){
  <div class="g2">${F('Họ tên','name',{ph:'Nguyễn Văn A'})}${F('Nghề nghiệp','role',{ph:'Interior Designer'})}</div>
  ${F('Câu giới thiệu','intro',{area:1,rows:3,hint:'Hiển thị dưới tên ở trang chủ.'})}
  <div class="g2">${F('Dòng trạng thái','status',{ph:'Available for projects',hint:'Nhãn nhỏ có chấm cam, ví dụ “Available for projects”.'})}${F('Khẩu hiệu','slogan',{ph:'Design that tells your story'})}</div>
- <p class="hint">Danh sách dịch vụ ở cột phải trang chủ lấy từ mục <a href="#/about" style="color:var(--acc)">Giới thiệu → Dịch vụ</a>. Ảnh nền trang chủ là slideshow ảnh bìa của các dự án đang hiển thị.</p></div></div>`;
+ <p class="hint">Danh sách dịch vụ ở cột phải trang chủ lấy từ mục <a href="#/about" style="color:var(--acc)">Giới thiệu → Dịch vụ</a>. Chọn ảnh nền trang chủ ở khung bên dưới.</p></div>${slidePick()}</div>`;
+}
+function slidePick(){
+ const sel=(S.data.slides=S.data.slides||[]),list=S.data.projects.filter(p=>p.status!=='draft'&&p.images.length);
+ const live=sel.filter(x=>list.some(p=>p.images.includes(x)));
+ return `<div class="box stack"><div><span class="eyebrow">Slideshow</span><h2 class="serif" style="font-size:30px;color:var(--peach)">Ảnh nền trang chủ</h2></div>
+ <p class="hint">Bấm vào ảnh để chọn hoặc bỏ chọn. Ảnh chạy theo thứ tự số. Nếu không chọn ảnh nào, web dùng ảnh bìa của từng dự án.</p>
+ <div class="row"><span>Đã chọn: <b>${live.length}</b></span>${sel.length?'<button class="btn sm" data-act="sl-clear">Bỏ chọn tất cả</button>':''}</div>
+ ${list.map(p=>`<div><b>${esc(p.title||p.slug)}</b><div class="slp">${p.images.map(src=>{const n=live.indexOf(src)+1;return `<button type="button" class="${n?'on':''}" aria-pressed="${!!n}" data-act="sl-toggle" data-src="${esc(src)}"><img loading="lazy" alt="" src="${esc(imgSrc(src))}">${n?`<i>${n}</i>`:''}</button>`;}).join('')}</div></div>`).join('')}</div>`;
 }
 
 /* ================= Dự án — danh sách ================= */
@@ -583,6 +595,8 @@ function snap(msg){
  return()=>toast(msg,{action:()=>{S.data=before;changed();render(true);},label:'Hoàn tác'});
 }
 const ACT={
+ 'sl-toggle'(el){const a=S.data.slides,x=el.dataset.src,i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1);changed();render(true);},
+ 'sl-clear'(){const u=snap('Đã bỏ chọn tất cả.');S.data.slides=[];changed();render(true);u();},
  logout(){logout();},
  filter(el){S.filter=el.dataset.v;$$('[data-act="filter"]').forEach(b=>b.classList.toggle('on',b===el));$('#plist').innerHTML=plistHTML();afterRender();},
  'proj-new'(){

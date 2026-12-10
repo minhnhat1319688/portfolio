@@ -37,6 +37,8 @@ nav a:hover::after,nav a:focus-visible::after{transform:scaleX(1)}
 .pill{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:9px 18px;background:var(--glass);border:1px solid var(--line);border-radius:999px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .side{text-align:left}
+@media(min-width:701px){.hero-in{padding-inline:clamp(20px,2.5vw,48px)}
+.side{text-align:right}.side ul{padding:0}.side ul li{margin-right:-.2em}.side .script{margin-left:auto}.side .cap small,.side .cap span{margin-right:-.3em}.side .dots{justify-content:flex-end}}
 .script{font:italic 500 28px/1.2 'Cormorant Garamond',serif;color:var(--acc);margin-bottom:20px;max-width:220px}
 .side ul{list-style:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:2.4;color:#e6dfd6}
 .big{position:absolute;z-index:3;left:0;right:0;bottom:8px;text-align:center;font-size:clamp(44px,11vw,240px);font-weight:500;line-height:.8;letter-spacing:.02em}
@@ -126,8 +128,8 @@ nav{gap:24px}nav a{font-size:11px;letter-spacing:.12em}.hello{display:none}
 .g-head em{text-transform:none;color:var(--acc)}
 .g-head p{color:var(--mute);font-size:13px;max-width:32ch}
 .gallery .card{grid-column:span 6;height:440px;padding:0;border-radius:4px;border-color:rgba(255,255,255,.08)}
-.gallery .card:nth-of-type(1),.gallery .card:nth-of-type(4){grid-column:span 7}
-.gallery .card:nth-of-type(2),.gallery .card:nth-of-type(3){grid-column:span 5}
+.gallery .card:nth-of-type(4n+1),.gallery .card:nth-of-type(4n){grid-column:span 7}
+.gallery .card:nth-of-type(4n+2),.gallery .card:nth-of-type(4n+3){grid-column:span 5}
 .gallery .card:hover{transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .gallery .gl{background:linear-gradient(transparent,rgba(8,6,5,.85));border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:80px 28px 26px}
 .gallery .gl i{display:block;font-style:normal;font-size:11px;letter-spacing:.3em;color:var(--acc);margin-bottom:10px}
@@ -173,7 +175,9 @@ nav a.act{color:var(--acc);opacity:1}nav a.act::after{transform:scaleX(1)}
 .cap b{display:block;font:500 34px/1.1 'Cormorant Garamond',serif;margin:4px 0;transition:.25s}
 .cap span{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--peach)}
 .cap:hover b{color:var(--acc)}
-.dots{display:flex;gap:8px;margin-top:10px}
+.dots{display:flex;flex-wrap:wrap;max-width:332px;gap:8px;margin-top:10px}
+.side .dots{margin-left:auto}
+@media(max-width:700px){.side .dots{margin-left:0}}
 .dots button{width:26px;height:18px;padding:8px 0;border:0;background:rgba(255,255,255,.3);background-clip:content-box;cursor:pointer}
 .dots button.on{background-color:var(--acc)}
 .pgx{padding-top:140px;min-height:100vh}
@@ -522,7 +526,10 @@ location.href='mailto:'+D.contact.email+'?subject='+encodeURIComponent('Liên h�
 var ANH={},MOTA={},COV={};D.projects.forEach(function(p){var im=p.images||[];ANH[p.slug]=im;MOTA[p.slug]=p.desc;COV[p.slug]=im.indexOf(p.cover)>=0?p.cover:im[0];});
 [].forEach.call(document.querySelectorAll('.gallery .card'),function(c){var sg=c.querySelector('.open').hash.slice(7),a=ANH[sg];if(a&&a[0])c.style.background='url("'+COV[sg]+'") center/cover';});
 var SL=document.getElementById('slides'),dots=document.getElementById('dots'),cp=document.getElementById('cap'),sc=[].slice.call(document.querySelectorAll('.gallery .card')),k=0,tm;
-var ss=sc.map(function(c,i){var s=document.createElement('div');s.className='sl';s.style.backgroundImage=getComputedStyle(c).backgroundImage;SL.appendChild(s);var d=document.createElement('button');d.setAttribute('aria-label','Dự án '+(i+1));d.onclick=function(){go(i);};dots.appendChild(d);return{s:s,d:d,c:c};});
+/* Ảnh nền trang chủ: ảnh đã chọn trong admin, nếu chưa chọn thì lấy ảnh bìa */
+var pick=[];(D.slides||[]).forEach(function(src){sc.forEach(function(c){if((ANH[c.querySelector('.open').hash.slice(7)]||[]).indexOf(src)>=0)pick.push({c:c,bg:'url("'+src+'")'});});});
+if(!pick.length)pick=sc.map(function(c){return{c:c,bg:getComputedStyle(c).backgroundImage};});
+var ss=pick.map(function(x,i){var s=document.createElement('div');s.className='sl';s.style.backgroundImage=x.bg;SL.appendChild(s);var d=document.createElement('button');d.setAttribute('aria-label','Ảnh '+(i+1));d.onclick=function(){go(i);};dots.appendChild(d);return{s:s,d:d,c:x.c};});
 function go(i){var o=ss[k];if(i!==k){o.s.classList.remove('on');o.s.classList.add('prev');o.d.classList.remove('on');setTimeout(function(){o.s.classList.remove('prev');},1800);}
 k=i;var n=ss[k];n.s.classList.add('on');n.d.classList.add('on');
 document.getElementById('capi').textContent=('0'+(k+1)).slice(-2)+' / '+('0'+ss.length).slice(-2);
