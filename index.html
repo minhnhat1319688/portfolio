@@ -431,20 +431,36 @@ nav a.act{color:var(--acc);opacity:1}nav a.act::after{transform:scaleX(1)}
 }</script>
 <script>
 var D=(function(){try{var x=new XMLHttpRequest();x.open('GET','content/site.json',false);x.send();if(x.status===200)return JSON.parse(x.responseText);}catch(e){}return JSON.parse(document.getElementById('site-data').textContent);})();
+D.projects=(D.projects||[]).filter(function(p){return p.status!=='draft';});
+var RT=function(h){h=String(h==null?'':h);var e=function(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+if(!/<[a-z]/i.test(h))return e(h).replace(/\n/g,'<br>');
+var FN=['Cormorant Garamond','Montserrat','Georgia','Times New Roman','Arial','Courier New'],Z={1:'.75em',2:'.85em',3:'1em',4:'1.15em',5:'1.4em',6:'1.8em',7:'2.4em'};
+var w=function(n){var o='';[].forEach.call(n.childNodes,function(c){if(c.nodeType==3){o+=e(c.nodeValue);return;}if(c.nodeType!=1)return;var t=c.tagName.toLowerCase();if(t=='script'||t=='style')return;var q=w(c);
+if(t=='br'){o+='<br>';return;}
+if(t=='div'||t=='p'){o+=(o&&!/<br>$/.test(o)?'<br>':'')+q;return;}
+if(/^(b|strong|i|em|u|s|strike)$/.test(t)){o+='<'+t+'>'+q+'</'+t+'>';return;}
+if(t=='font'||t=='span'){var st='',f=c.getAttribute('face')||c.style.fontFamily,sz=c.getAttribute('size'),k=c.getAttribute('color')||c.style.color;
+if(f){f=f.replace(/["']/g,'').split(',')[0].trim();if(FN.indexOf(f)>=0)st+="font-family:'"+f+"';";}
+if(sz&&Z[sz])st+='font-size:'+Z[sz]+';';
+if(k&&/^(#[0-9a-f]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))$/i.test(k.trim()))st+='color:'+k.trim()+';';
+o+=st?'<span style="'+st+'">'+q+'</span>':q;return;}
+o+=q;});return o;};
+return w(new DOMParser().parseFromString('<body>'+h,'text/html').body);};
+
 (function(){
 var $=function(i){return document.getElementById(i);},E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});},U=function(u){return /^(https?:|mailto:|tel:|#|\/|img\/|data:image\/)/.test(u||'')?E(u):'#';};
 var A=D.about,C=D.contact,S=D.services,I=function(i){return ('0'+i).slice(-2);};
 $('hn').textContent=D.name;$('hr').textContent=D.role;$('hi').textContent=D.intro;$('hs').textContent=D.status;$('sl').textContent=D.slogan;
 $('hl').innerHTML=S.map(function(s){return '<li>'+E(s.title)+'</li>';}).join('');
-$('gal').innerHTML='<header class="g-head"><div><span class="eyebrow">01 / Projects</span><h2>Selected <em class="serif">Work</em></h2></div><p>Một số công trình nhà ở và thương mại tiêu biểu.</p></header>'+D.projects.map(function(p,i){return '<article class="card '+['c1','c2','c3'][i%3]+'"><a class="open" href="#du-an-'+E(p.slug)+'" aria-label="Xem dự án '+E(p.title)+'"></a><div class="gl"><i>'+I(i+1)+'</i><div class="serif">'+E(p.title)+'</div><span>'+E(p.type)+'</span></div></article>';}).join('');
+$('gal').innerHTML='<header class="g-head"><div><span class="eyebrow">01 / Projects</span><h2>Selected <em class="serif">Work</em></h2></div></header>'+D.projects.map(function(p,i){return '<article class="card '+['c1','c2','c3'][i%3]+'"><a class="open" href="#du-an-'+E(p.slug)+'" aria-label="Xem dự án '+E(p.title)+'"></a><div class="gl"><i>'+I(i+1)+'</i><div class="serif">'+E(p.title)+'</div><span>'+E(p.type)+'</span></div></article>';}).join('');
 var loop='';for(var k=0;k<2;k++)S.forEach(function(s){loop+=E(s.title)+'<i>✦</i>';});
 $('pg-about').innerHTML='<div class="ah rv"><span class="eyebrow">02 / About</span><h2>Thiết kế để <em>kể câu chuyện của bạn</em></h2></div><div class="bn"><div class="t t-ph rv"><img id="p1" alt="Ảnh chân dung" src="'+U(D.portrait)+'"><div class="gl"><div class="serif">'+E(D.name)+'</div><span>'+E(D.role)+'</span></div></div>'
-+'<div class="t t-bio rv" style="--d:1"><p class="hi">'+E(A.greeting)+'</p>'+A.paragraphs.map(function(p){return '<p>'+E(p)+'</p>';}).join('')+'<div class="chips">'+A.tags.map(function(t){return '<span>'+E(t)+'</span>';}).join('')+'</div></div>'
++'<div class="t t-bio rv" style="--d:1"><p class="hi">'+E(A.greeting)+'</p>'+A.paragraphs.map(function(p){return '<p>'+RT(p)+'</p>';}).join('')+'<div class="chips">'+A.tags.map(function(t){return '<span>'+E(t)+'</span>';}).join('')+'</div></div>'
 +'<div class="t t-loc rv" style="--d:2"><small>Based in</small><div class="serif">'+E(C.location)+'</div><span class="pill">'+E(D.status)+'</span></div>'
 +'<div class="t t-q rv" style="--d:2"><div class="serif">'+E(A.quote)+'</div><a class="go" href="#contact">Làm việc cùng tôi<i>→</i></a></div>'
 +S.map(function(s,i){return '<div class="t t-s rv" style="--d:'+(i+3)+'"><b>'+I(i+1)+'</b><h3>'+E(s.title)+'</h3><p>'+E(s.desc)+'</p></div>';}).join('')+'</div><div class="mq" aria-hidden="true"><div>'+loop+'</div></div>';
-var soc=[['Instagram',C.instagram],['Behance',C.behance],['Facebook',C.facebook]].filter(function(x){return x[1];});
-$('pg-contact').innerHTML='<div class="ct"><div class="rv"><span class="eyebrow">03 / Contact</span><h2>Let’s create<em>something beautiful</em></h2><p>'+E(C.text)+'</p><div class="inf"><a href="mailto:'+E(C.email)+'"><span>Email</span>'+E(C.email)+'</a><a href="tel:'+E(String(C.phone).replace(/[^+\d]/g,''))+'"><span>Điện thoại</span>'+E(C.phone)+'</a><div><span>Studio</span>'+E(C.location)+'</div></div>'
+var soc=(C.socials?C.socials.map(function(x){return [x.name,x.url];}):[['Instagram',C.instagram],['Behance',C.behance],['Facebook',C.facebook]]).filter(function(x){return x[0]&&x[1];});
+$('pg-contact').innerHTML='<div class="ct"><div class="rv"><span class="eyebrow">03 / Contact</span><h2>Let’s create<em>something beautiful</em></h2><p>'+RT(C.text)+'</p><div class="inf"><a href="mailto:'+E(C.email)+'"><span>Email</span>'+E(C.email)+'</a><a href="tel:'+E(String(C.phone).replace(/[^+\d]/g,''))+'"><span>Điện thoại</span>'+E(C.phone)+'</a><div><span>Studio</span>'+E(C.location)+'</div></div>'
 +'<div class="me"><img id="p2" alt="Ảnh chân dung nhỏ" src=""><div><div class="serif">'+E(D.name)+'</div><span class="eyebrow" style="margin:0">'+E(D.role)+'</span></div></div><div class="soc">'+soc.map(function(x){return '<a class="btn" target="_blank" rel="noopener" href="'+U(x[1])+'">'+x[0]+'</a>';}).join('')+'</div></div>'
 +'<form class="fm rv" id="cf"><div class="row2"><label>Họ tên<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><label>Loại công trình<select name="type"><option>Căn hộ</option><option>Nhà phố</option><option>Biệt thự</option><option>Café / Nhà hàng</option><option>Studio / Văn phòng</option><option>Khác</option></select></label><label>Ý tưởng của bạn<textarea name="msg" required placeholder="Diện tích, phong cách mong muốn, thời gian dự kiến…"></textarea></label><button class="btn on" type="submit">Gửi qua email</button></form></div><div class="ghost" aria-hidden="true">CONTACT</div>';
 $('ft').innerHTML='<div class="wrap"><span>© 2026 '+E(D.name)+'. Interior Design Studio</span><span>'+soc.map(function(x){return '<a target="_blank" rel="noopener" href="'+U(x[1])+'">'+x[0]+'</a>';}).join('')+'</span></div>';
@@ -480,13 +496,13 @@ document.getElementById('cf').onsubmit=function(e){e.preventDefault();var f=e.ta
 location.href='mailto:'+D.contact.email+'?subject='+encodeURIComponent('Liên hệ thiết kế: '+v('type'))+'&body='+encodeURIComponent('Tên: '+v('name')+'\nEmail: '+v('email')+'\nLoại công trình: '+v('type')+'\n\n'+v('msg'));};
 </script>
 <div id="pv" hidden><div class="in">
-<a href="#projects">← Tất cả dự án</a>
+<a href="#projects">← All projects</a>
 <div class="cover"></div>
 <span class="eyebrow"></span><h2 tabindex="-1"></h2>
-<dl><div><dt>Địa điểm</dt><dd>—</dd></div><div><dt>Diện tích</dt><dd>—</dd></div><div><dt>Năm</dt><dd>—</dd></div></dl>
+<dl><div><dt>Location</dt><dd>—</dd></div><div><dt>Area</dt><dd>—</dd></div><div><dt>Year</dt><dd>—</dd></div></dl>
 <p>Mô tả dự án: ý tưởng, vật liệu và giải pháp thiết kế.</p>
 <div class="shots"></div>
-<a class="next">Dự án tiếp theo →</a>
+<a class="next">Next project →</a>
 </div></div>
 <script>
 (function(){
@@ -521,7 +537,7 @@ function route(){var i=cards.findIndex(function(c){return c.querySelector('.open
 if(i<0){pv.hidden=true;document.documentElement.style.overflow='';if(was&&location.hash==='#projects')0;was=false;return;}
 var c=cards[i],bg=getComputedStyle(c).backgroundImage,h=pv.querySelector('h2');
 h.textContent=c.querySelector('.gl .serif').textContent;
-pv.querySelector('.eyebrow').textContent=c.querySelector('.gl span').textContent;var PJ=D.projects.filter(function(x){return x.slug===location.hash.slice(7);})[0]||{};[].forEach.call(pv.querySelectorAll('dd'),function(d,i){d.textContent=[PJ.location,PJ.area,PJ.year][i]||'—';});
+pv.querySelector('.eyebrow').textContent=c.querySelector('.gl span').textContent;var PJ=D.projects.filter(function(x){return x.slug===location.hash.slice(7);})[0]||{};var ee=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};pv.querySelector('dl').innerHTML=[['Location',PJ.location],['Area',PJ.area],['Year',PJ.year],['Style',PJ.style],['Client',PJ.client],['Scope',PJ.scope],['Materials',PJ.materials],['Design',PJ.designer],['Photography',PJ.photographer],['Status',PJ.phase]].filter(function(r,i){return i<3||r[1];}).map(function(r){return '<div><dt>'+ee(r[0])+'</dt><dd>'+ee(r[1]||'—')+'</dd></div>';}).join('');
 var list=ANH[location.hash.slice(7)]||[],box=pv.querySelector('.shots');box.textContent='';
 pv.querySelector('.cover').style.backgroundImage=list[0]?'url("'+list[0]+'")':bg;
 var cvr=pv.querySelector('.cover');cvr.classList.toggle('zm',list.length>0);cvr.onclick=list.length?function(){zoom(list,0);}:null;cvr.onkeydown=list.length?function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(list,0);}}:null;
@@ -529,7 +545,7 @@ if(list.length){cvr.tabIndex=0;cvr.setAttribute('role','button');cvr.setAttribut
 (list.length?list:[0,0,0,0,0,0]).forEach(function(src,k){var d=document.createElement(src?'button':'div');if(src){var m=document.createElement('img');m.src=src;m.alt='';m.loading='lazy';d.appendChild(m);}else d.style.backgroundImage=bg;
 if(src){d.setAttribute('aria-label','Phóng to ảnh '+(k+1));d.onclick=function(){zoom(list,k);};}box.appendChild(d);});
 pv.querySelector('.next').href=cards[(i+1)%cards.length].querySelector('.open').getAttribute('href');
-box.classList.toggle('real',list.length>0);pv.querySelector('.shots').previousElementSibling.textContent=MOTA[location.hash.slice(7)]||'Mô tả dự án: ý tưởng, vật liệu và giải pháp thiết kế.';
+box.classList.toggle('real',list.length>0);pv.querySelector('.shots').previousElementSibling.innerHTML=RT(MOTA[location.hash.slice(7)]||'');
 pv.hidden=false;pv.scrollTop=0;document.documentElement.style.overflow='hidden';was=true;h.focus({preventScroll:true});}
 addEventListener('hashchange',route);route();})();
 </script>
